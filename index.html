@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroIA | Asistente agropecuario</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#18352b;background:#f3f7f1}
+*{box-sizing:border-box}body{margin:0}header{background:#174b35;color:white;padding:22px 18px}
+header h1{margin:0;font-size:28px}header p{margin:7px 0 0;color:#d9eadf}
+main{max-width:900px;margin:22px auto;padding:0 15px}
+.hero,.chat,.topics{background:white;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #173b2910}
+.hero h2{margin-top:0}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.topic{background:#edf5ed;border-radius:12px;padding:13px;font-weight:bold}
+#messages{min-height:180px;max-height:420px;overflow:auto;background:#f7faf6;border-radius:12px;padding:12px}
+.msg{padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;line-height:1.45}
+.user{background:#dceee1;margin-left:12%}.bot{background:#fff;border:1px solid #e2eae2;margin-right:8%}
+form{display:flex;gap:8px;margin-top:12px}textarea{flex:1;resize:vertical;min-height:48px;border:1px solid #bdcfc1;border-radius:10px;padding:12px;font:inherit}
+button{border:0;border-radius:10px;background:#247448;color:white;padding:0 20px;font-weight:bold}
+small{color:#60776a}
+</style>
+</head>
+<body>
+<header><h1>🌱 AgroIA</h1><p>Asistente inteligente para agricultura y producción pecuaria</p></header>
+<main>
+<section class="hero"><h2>Conocimiento agropecuario al alcance de todos</h2>
+<p>Consulta sobre cultivos, suelos, abonos orgánicos, control biológico y producción animal. AgroIA está pensada para el contexto colombiano.</p></section>
+<section class="topics">
+<div class="topic">🌿 Cultivos</div><div class="topic">🧪 Suelos y nutrientes</div>
+<div class="topic">♻️ Abonos orgánicos</div><div class="topic">🐔 Producción pecuaria</div>
+<div class="topic">🐛 Plagas y control biológico</div><div class="topic">📊 Costos y cálculos</div>
+</section>
+<section class="chat"><h2>Habla con AgroIA</h2>
+<div id="messages"><div class="msg bot">¡Hola! Soy AgroIA. Cuéntame qué cultivo o especie estás trabajando y cómo puedo ayudarte.</div></div>
+<form id="chatForm"><textarea id="message" placeholder="Escribe tu consulta agropecuaria..." required></textarea><button type="submit">Enviar</button></form>
+<p><small>Las recomendaciones son orientativas. Verifica dosis y tratamientos con análisis, etiquetas y asesoría técnica local.</small></p>
+</section></main>
+<script>
+const form=document.getElementById('chatForm'), input=document.getElementById('message'), messages=document.getElementById('messages');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); const message=input.value.trim(); if(!message)return;
+ const u=document.createElement('div');u.className='msg user';u.textContent=message;messages.appendChild(u);input.value='';
+ const b=document.createElement('div');b.className='msg bot';b.textContent='AgroIA está pensando...';messages.appendChild(b);messages.scrollTop=messages.scrollHeight;
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();b.textContent=d.reply||'No recibí una respuesta.'}
+ catch(err){b.textContent='No se pudo conectar con el servidor. Intenta más tarde.'}
+ messages.scrollTop=messages.scrollHeight;
+});
+</script>
+</body></html>
